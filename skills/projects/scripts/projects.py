@@ -93,6 +93,11 @@ STATES: Dict[str, str] = {
 }
 STATUS_WORDS = {"active": "Active", "completed": "Completed", "on-hold": "On hold", "shelved": "Shelved"}
 
+# The section of a parent's brief that `new --parent` writes and `move` keeps current: one row per
+# sub-project, its Status cell the only text the CLI rewrites in it.
+SUB_PROJECTS_HEADING = "Sub-projects"
+SUB_PROJECTS_TABLE_HEADER = "| Sub-project | Status | Description |\n|---|---|---|"
+
 RESUME_FILE = "next.md"
 CLOCK_FILE = "clock.md"
 OWNERS_DIR = "owners"
@@ -862,19 +867,30 @@ def _register_sub_project_with_parent(parent: Project, sub: Project, description
     readme_text = read_text(parent.readme)
     if readme_text is not None:
         row = f"| [{sub.folder}]({relative_link(parent.path, sub.path)}) | Active | {description} |"
-        parent.readme.write_text(_append_table_row(readme_text, "Sub-projects", "| Sub-project | Status | Description |\n|---|---|---|", row), encoding="utf-8")
+        parent.readme.write_text(_append_table_row(readme_text, SUB_PROJECTS_HEADING, SUB_PROJECTS_TABLE_HEADER, row), encoding="utf-8")
 
     resume_text = read_text(parent.resume_file)
     if resume_text is not None:
         entry = f"- `{sub.rel}/{RESUME_FILE}`: {description}"
-        parent.resume_file.write_text(_append_to_section(resume_text, "Sub-projects", entry), encoding="utf-8")
+        parent.resume_file.write_text(_append_to_section(resume_text, SUB_PROJECTS_HEADING, entry), encoding="utf-8")
+
+
+def _section_bounds(lines: List[str], heading: str) -> Optional[Tuple[int, int]]:
+    """(heading index, end index) of the first `## heading` section, matched as the exact line the CLI
+    writes; the end is the next `## ` line or the end of the text. None when there is no such section."""
+    heading_line = f"## {heading}"
+    if heading_line not in lines:
+        return None
+    start = lines.index(heading_line)
+    end = next((index for index in range(start + 1, len(lines)) if lines[index].startswith("## ")), len(lines))
+    return start, end
 
 
 def _append_table_row(text: str, heading: str, table_header: str, row: str) -> str:
     lines = text.rstrip("\n").split("\n")
-    heading_line = f"## {heading}"
-    if heading_line not in lines:
-        section = ["", heading_line, "", table_header, row]
+    bounds = _section_bounds(lines, heading)
+    if bounds is None:
+        section = ["", f"## {heading}", "", table_header, row]
         # A brief ends with its "Resume" instructions; a new section belongs
         # before them so the resume line stays last, where a reader expects it.
         if "## Resume" in lines:
@@ -882,12 +898,7 @@ def _append_table_row(text: str, heading: str, table_header: str, row: str) -> s
             lines[at:at] = section[1:] + [""]
             return "\n".join(lines) + "\n"
         return "\n".join(lines + section) + "\n"
-    start = lines.index(heading_line)
-    end = len(lines)
-    for index in range(start + 1, len(lines)):
-        if lines[index].startswith("## "):
-            end = index
-            break
+    start, end = bounds
     last_row = None
     for index in range(start + 1, end):
         if lines[index].startswith("|"):
@@ -901,15 +912,10 @@ def _append_table_row(text: str, heading: str, table_header: str, row: str) -> s
 
 def _append_to_section(text: str, heading: str, entry: str) -> str:
     lines = text.rstrip("\n").split("\n")
-    heading_line = f"## {heading}"
-    if heading_line not in lines:
-        return "\n".join(lines) + f"\n\n{heading_line}\n\n{entry}\n"
-    start = lines.index(heading_line)
-    end = len(lines)
-    for index in range(start + 1, len(lines)):
-        if lines[index].startswith("## "):
-            end = index
-            break
+    bounds = _section_bounds(lines, heading)
+    if bounds is None:
+        return "\n".join(lines) + f"\n\n## {heading}\n\n{entry}\n"
+    start, end = bounds
     while end > start + 1 and not lines[end - 1].strip():
         end -= 1
     lines.insert(end, entry)
@@ -963,7 +969,7 @@ def cmd_move(args: argparse.Namespace) -> None:
         if text is None or STATUS_START not in text or STATUS_END not in text:
             fail(f"{project.folder}/{name} has no status marker block; this folder was not created by the projects skill")
 
-    edits = _plan_move_edits(workspace, project, old_abs, new_abs, args)
+    edits, warnings = _plan_move_edits(workspace, project, old_abs, new_abs, args)
 
     if args.to == "completed" and project.progress:
         ticked, total = project.progress
@@ -976,6 +982,8 @@ def cmd_move(args: argparse.Namespace) -> None:
         print(f"  {posix(edit.path.relative_to(workspace.repo_root))}: {edit.note}")
     if not edits:
         print("  no file changes needed")
+    for warning in warnings:
+        print(warning)
     if args.dry_run:
         print("dry run: nothing written")
         return
@@ -987,7 +995,10 @@ def cmd_move(args: argparse.Namespace) -> None:
     print(f"done: {project.folder} is now {STATUS_WORDS[args.to].lower()}")
 
 
-def _plan_move_edits(workspace: Workspace, project: Project, old_abs: Path, new_abs: Path, args: argparse.Namespace) -> List[Edit]:
+def _plan_move_edits(
+    workspace: Workspace, project: Project, old_abs: Path, new_abs: Path, args: argparse.Namespace
+) -> Tuple[List[Edit], List[str]]:
+    """Every file edit the move makes, and the warnings to print beside them."""
     """Compute every file change the move needs, against the tree as it will
     be after the move, without moving anything. The same computation serves
     --dry-run and the real run, which is what keeps dry-run honest."""
@@ -1054,20 +1065,26 @@ def _plan_move_edits(workspace: Workspace, project: Project, old_abs: Path, new_
             edits.append(Edit(final, text, updated, note))
 
     # A sub-project's row in its parent's table.
+    warnings: List[str] = []
     if project.is_sub_project and project.parent_folder:
         parent = workspace.find(project.parent_folder)
         if parent and parent.readme.is_file():
             final = final_path(parent.readme)
             existing = next((e for e in edits if e.path == final), None)
             text = existing.after if existing else (read_text(parent.readme) or "")
-            updated = _update_table_status(text, project.folder, STATUS_WORDS[args.to])
-            if updated != text:
+            updated, found = _update_sub_project_status(text, project.folder, STATUS_WORDS[args.to])
+            if not found:
+                warnings.append(
+                    f'warning: {parent.folder} has no row for {project.folder} under "## {SUB_PROJECTS_HEADING}"; '
+                    "its status there was not changed"
+                )
+            elif updated != text:
                 if existing:
                     existing.after = updated
                     existing.note += ", sub-project status"
                 else:
                     edits.append(Edit(final, text, updated, "sub-project status"))
-    return edits
+    return edits, warnings
 
 
 def _is_under(path: Path, ancestor: Path) -> bool:
@@ -1140,15 +1157,24 @@ def _apply_banner(text: str, banner: str) -> Tuple[str, str]:
     return replaced, ("banner set" if banner else "banner cleared")
 
 
-def _update_table_status(text: str, folder: str, status: str) -> str:
+def _update_sub_project_status(text: str, folder: str, status: str) -> Tuple[str, bool]:
+    """Set the Status cell of `folder`'s own row in the parent's sub-project table, and say whether the
+    row was found. Only that row is touched: its first cell names the folder (`[folder](link)`, as
+    `new --parent` writes it, or the bare folder). The rest of the brief, including other tables and
+    sibling rows that mention the folder, belongs to whoever wrote it."""
     lines = text.split("\n")
-    for index, line in enumerate(lines):
-        if line.startswith("|") and folder in line:
-            cells = line.split("|")
-            if len(cells) >= 4:
-                cells[2] = f" {status} "
-                lines[index] = "|".join(cells)
-    return "\n".join(lines)
+    bounds = _section_bounds(lines, SUB_PROJECTS_HEADING)
+    if bounds is None:
+        return text, False
+    own_cell = re.compile(rf"^(?:{re.escape(folder)}|\[{re.escape(folder)}\]\(.*\))$")
+    found = False
+    for index in range(bounds[0] + 1, bounds[1]):
+        cells = lines[index].split("|")
+        if lines[index].startswith("|") and len(cells) >= 4 and own_cell.match(cells[1].strip()):
+            cells[2] = f" {status} "
+            lines[index] = "|".join(cells)
+            found = True
+    return "\n".join(lines), found
 
 
 # --------------------------------------------------------------------------
@@ -1539,6 +1565,17 @@ def cmd_selftest(_args: argparse.Namespace) -> None:
             encoding="utf-8",
         )
         check(links_resolve(child), "fixture note links resolve before any move")
+
+        # The parent's brief names the sub-project in a person's own table and in a sibling row's description.
+        # A move rewrites only the sub-project's own Status cell; the round trip below proves the rest held.
+        child_row = f"| [{child.folder}]"
+        tracks_row = f"| T | Theme kept | {child.folder} owns it |"
+        sibling_row = f"| other-folder | Active | Depends on {child.folder} |"
+        brief_lines = (read_text(foo.readme) or "").split("\n")
+        at = next(i for i, line in enumerate(brief_lines) if line.startswith(child_row))
+        brief_lines.insert(at + 1, sibling_row)
+        brief_lines += ["## Tracks", "", "| Track | Theme | Owner |", "|---|---|---|", tracks_row, ""]
+        foo.readme.write_text("\n".join(brief_lines), encoding="utf-8")
         snapshot = {p: read_text(p) for p in ws.projects_dir.rglob("*") if p.is_file()}
 
         run("move", child.folder, "--to", "on-hold", "--reason", "Testing.", "--resume-when", "Never.", "--dry-run")
@@ -1551,6 +1588,9 @@ def cmd_selftest(_args: argparse.Namespace) -> None:
         except SystemExit as exc:
             check(exc.code == 1, "refusal exits non-zero")
         run("move", child.folder, "--to", "on-hold", "--reason", "Parking.", "--resume-when", "Parent resumes.")
+        parent_lines = (read_text(foo.readme) or "").split("\n")
+        check(tracks_row in parent_lines and sibling_row in parent_lines, "a move leaves the parent's other rows naming the sub-project alone")
+        check(any(line.startswith(child_row) and "| On hold |" in line for line in parent_lines), "a move sets the sub-project's own row")
         run("move", foo.folder, "--to", "on-hold", "--reason", "Blocked.", "--resume-when", "Unblocked.")
         foo_held, child_held = only("foo", "on-hold"), only("child", "on-hold")
         note_text = read_text(child_held.path / "plans" / "002-note.md") or ""
@@ -1614,6 +1654,18 @@ def cmd_selftest(_args: argparse.Namespace) -> None:
             except SystemExit as exc:
                 return exc.code == 1
             return False
+
+        # A sub-project with no row in its parent's table: the move says so and leaves the parent's brief alone.
+        run("new", "--name", "orphan", "--description", "Loses its row.", "--goal", "Warn.", "--parent", foo_bar.folder)
+        orphan = only("orphan")
+        foo_bar.readme.write_text(
+            "\n".join(line for line in (read_text(foo_bar.readme) or "").split("\n") if f"[{orphan.folder}]" not in line),
+            encoding="utf-8",
+        )
+        rowless = read_text(foo_bar.readme)
+        out = capture("move", orphan.folder, "--to", "shelved", "--reason", "Testing the warning.")
+        check(f"warning: {foo_bar.folder} has no row for {orphan.folder}" in out, "a move warns when the parent has no row for the sub-project")
+        check(read_text(foo_bar.readme) == rowless, "a parent without the row is left byte-identical")
 
         run("new", "--standing", "show", "--cadence", "daily", "--description", "A daily show.",
             "--duty", "An episode is out every day.", "--setup", "rig,prompter,channel")

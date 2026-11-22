@@ -17,6 +17,9 @@ Standard library only, so CI needs nothing but Python. The checks:
                 references/*.md points at a file that exists, so progressive
                 disclosure never dead-ends.
   scripts       every *.py under scripts/ byte-compiles.
+  version       a skill that a .claude-plugin manifest lists as a plugin
+                carries that plugin's version in `metadata.version`, so the
+                version plugin installs see is always the skill's own.
 
 Exit code is non-zero when anything fails; each failure is printed on its own
 line as `<skill>: <check>: <detail>`.
@@ -24,6 +27,7 @@ line as `<skill>: <check>: <detail>`.
 
 from __future__ import annotations
 
+import json
 import py_compile
 import re
 import sys
@@ -32,6 +36,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SKILLS_DIR = REPO_ROOT / "skills"
 MAX_SKILL_LINES = 300
+PLUGIN_MANIFESTS = [REPO_ROOT / ".claude-plugin" / "plugin.json", REPO_ROOT / ".claude-plugin" / "marketplace.json"]
 
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 MARKDOWN_LINK = re.compile(r"\]\((?P<target>[^)\s]+)\)")
@@ -76,6 +81,20 @@ def _unquote(value: str) -> str:
     return value
 
 
+def plugin_versions() -> list[tuple[str, str, str]]:
+    """(manifest, plugin name, version) for every plugin a .claude-plugin
+    manifest declares: plugin.json is one plugin, marketplace.json lists them."""
+    entries: list[tuple[str, str, str]] = []
+    for manifest in PLUGIN_MANIFESTS:
+        if not manifest.is_file():
+            continue
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        for plugin in data.get("plugins", [data]):
+            if plugin.get("name") and plugin.get("version"):
+                entries.append((manifest.relative_to(REPO_ROOT).as_posix(), plugin["name"], plugin["version"]))
+    return entries
+
+
 def check_skill(skill_dir: Path) -> list[str]:
     failures: list[str] = []
     name = skill_dir.name
@@ -117,6 +136,11 @@ def check_skill(skill_dir: Path) -> list[str]:
                 if not isinstance(value, str):
                     failures.append(f"{name}: frontmatter: `metadata.{key}` must be a string")
 
+    declared_version = metadata.get("version") if isinstance(metadata, dict) else None
+    for manifest, plugin, version in plugin_versions():
+        if plugin == name and declared_version != version:
+            failures.append(f"{name}: version: `metadata.version` is '{declared_version}' but {manifest} says '{version}'; bump them together")
+
     body_lines = len(body.strip("\n").splitlines())
     if body_lines > MAX_SKILL_LINES:
         failures.append(f"{name}: size: SKILL.md body is {body_lines} lines; the limit is {MAX_SKILL_LINES}")
@@ -157,7 +181,7 @@ def main() -> int:
     if failures:
         print(f"\n{len(failures)} problem(s) across {len(skill_dirs)} skill(s)")
         return 1
-    print(f"ok: {len(skill_dirs)} skill(s) pass frontmatter, size, link and script checks")
+    print(f"ok: {len(skill_dirs)} skill(s) pass frontmatter, size, link, script and version checks")
     return 0
 
 

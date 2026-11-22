@@ -4,7 +4,7 @@ description: Persistent memory for work that spans more than one agent session. 
 license: MIT
 metadata:
   author: swarupdonepudi
-  version: "1.4.0"
+  version: "1.4.1"
 ---
 
 # Projects
@@ -87,7 +87,7 @@ projects.py selftest
 - `refresh` re-syncs the rules of engagement block in `next.md` from this skill's template (the standing template for a standing project), so every project runs the current protocol, and creates a missing `clock.md`. Wrap-up runs it on the current project. With `--all` it skips, and names, any folder this skill did not create.
 - `clock start` writes nothing: it prints the session's start stamp (with its UTC offset) and the ledger's numbers (last sitting, median, total) for the opening status. `clock add` appends the sitting to `clock.md` at wrap-up, computing the minutes from the stamp; `--active` records the minutes actually worked when the session sat idle. `clock` prints the totals. `list` shows each project's total hours.
 
-The CLI rewrites only what it owns: the text inside its marker blocks, the paths a move invalidates, and the rows it appends to `clock.md`. A folder without the marker blocks was not created by this skill; `move` and `refresh` say so and stop.
+The CLI rewrites only what it owns: the text inside its marker blocks, the paths a move invalidates, the rows it appends to `clock.md`, and a sub-project's row in its parent's `## Sub-projects` table (a move sets only that row's Status cell). A folder without the marker blocks was not created by this skill; `move` and `refresh` say so and stop.
 
 ## Rules that never bend
 

@@ -104,7 +104,7 @@ Paths inside `_projects/` are written relative to the repository root (`_project
 
 ## Marker blocks
 
-The two marker pairs above are the only text the CLI rewrites inside a file it did not just create; beyond them it only appends rows to `clock.md`. A folder whose `README.md` or `next.md` lacks them was not created by this skill; `move` and `refresh` say so and stop rather than guess.
+The two marker pairs above are the only text the CLI rewrites inside a file it did not just create; beyond them it only appends rows to `clock.md` and keeps a parent's `## Sub-projects` table current (it appends a sub-project's row, and a move sets that row's Status cell and nothing else in the parent's brief). A folder whose `README.md` or `next.md` lacks them was not created by this skill; `move` and `refresh` say so and stop rather than guess.
 
 ## Templates
 
