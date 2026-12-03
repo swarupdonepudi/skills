@@ -1,8 +1,8 @@
 # Standing projects
 
-Some work never ends: a daily show, a weekly distribution loop, a standing duty to answer GitHub issues. Forced into the normal project shape, it fails in two ways. A done-when list that can never be met makes the project look stuck forever. And a resume file that never closes keeps every session in it until it is too big to load. A standing project fixes both by construction.
+Some work never ends: a daily show, a weekly distribution loop, a standing duty to answer GitHub issues. Forced into the normal project shape, it fails in two ways. A milestone list that can never be met makes the project look stuck forever. And a resume file that never closes keeps every session in it until it is too big to load. A standing project fixes both by construction.
 
-A standing project is a **duty kept true**. It is measured by whether each cycle was kept, never by completion. It has no done-when list, no progress percentage, and it never moves to `.completed/`.
+A standing project is a **duty kept true**. It is measured by whether each cycle was kept, never by completion. It has no milestones, no completion percentage, and it never moves to `.completed/`.
 
 ## When to use one
 
@@ -50,7 +50,7 @@ The CLI reads three lines in the identity list. Keep their form when you edit by
 - `- **Cadence:** <daily|mon-sat|weekdays|weekly>` sets when a cycle is due.
 - `- **Owner:** <name>`, optional, as in any project.
 
-Sections, in order: `## Duty` (the condition kept true, in one or two sentences, never a finish line), `## The loop` (what one cycle is: what it produces and which playbook runs it), an optional `## Setup` checklist, `## Scope`, `## Repositories`, `## Constraints`. There is no `## Done when`.
+Sections, in order: `## Duty` (the condition kept true, in one or two sentences, never a finish line), `## The loop` (what one cycle is: what it produces and which playbook runs it), an optional `## Setup` checklist, `## Scope`, `## Repositories`, `## Constraints`. There is no `## Milestones`.
 
 `## Setup` holds one-time work that has to exist before or beside the loop (open the channel, write the first playbook). Tick each item as it is met. It is reported as "setup 3 of 7", never as completion: when setup is done, the duty is just beginning.
 
@@ -100,7 +100,7 @@ The standing rules of engagement live in `next.md`, between the same markers as 
 
 The standing wrap-up is the normal one from [wrap-up.md](wrap-up.md) with three changes:
 
-1. **Log the unit** in place of ticking done-when items: write `units/YYYY-MM/<unit>/` with what was produced, the links, and the numbers. Tick any `## Setup` items that were met.
+1. **Log the unit** in place of ticking milestones: write `units/YYYY-MM/<unit>/` with what was produced, the links, and the numbers. Tick any `## Setup` items that were met.
 2. **Replace `## Current status`** in `next.md`: the last unit, when the next cycle is due, the active plan. Do not add a session log row.
 3. **Write the changelog** with `cycle:` (the unit id, such as `"2026-10-31"`) in the frontmatter in place of `progress:`. A session that kept no cycle writes `cycle: none`.
 
@@ -116,8 +116,8 @@ A one-time build inside a duty (a new editing tool, a new channel to open) is a 
 python3 <skill>/scripts/projects.py new --name <slug> --description "..." --goal "..." --parent <slug>
 ```
 
-It has its own done-when list and completes like any project. The standing parent never waits on it and never completes. Its sub-project table only shows what is being built beside the duty. A standing project cannot itself be a sub-project.
+It has its own milestones and completes like any project. The standing parent never waits on it and never completes. Its sub-project table only shows what is being built beside the duty. A standing project cannot itself be a sub-project.
 
 ## The owner's rule
 
-For a standing project, "done" means the duty was kept this cycle. At resume, a missed cycle is named first, plainly and without judgment. The next cycle is then made smaller, never skipped. Work on the machinery (a better playbook, a new tool) is welcome, but activity without a kept cycle is still a miss. An owner treats an overdue standing project as the most important thing in the list.
+For a standing project, success means the duty was kept this cycle. At resume, a missed cycle is named first, plainly and without judgment. The next cycle is then made smaller, never skipped. Work on the machinery (a better playbook, a new tool) is welcome, but activity without a kept cycle is still a miss. An owner treats an overdue standing project as the most important thing in the list.

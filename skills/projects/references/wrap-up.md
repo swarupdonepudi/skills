@@ -4,11 +4,11 @@ Every session ends here, including short or exploratory ones, and it is the fina
 
 Order matters: records first, then the commit, then the closing summary.
 
-A standing project wraps up the same way with three changes, set out in [standing.md](standing.md): log the cycle's unit in `units/YYYY-MM/<unit>/` instead of ticking done-when items; replace `## Current status` in `next.md` instead of adding a session log row; write `cycle:` (the unit id) in the changelog frontmatter instead of `progress:`. It closes with the unit logged and when the next cycle is due, not a progress line.
+A standing project wraps up the same way with three changes, set out in [standing.md](standing.md): log the cycle's unit in `units/YYYY-MM/<unit>/` instead of ticking milestones; replace `## Current status` in `next.md` instead of adding a session log row; write `cycle:` (the unit id) in the changelog frontmatter instead of `progress:`. It closes with the unit logged and when the next cycle is due, not a progress line.
 
-## 1. Tick the done-when items that were met
+## 1. Tick the milestones that were met
 
-In the brief's `## Done when`, change `- [ ]` to `- [x]` for each item this session completed, with the human's confirmation if there is any doubt. This is the only place progress is written; everything else derives from it. Do not tick an item that is "mostly" done.
+In the brief's `## Milestones`, change `- [ ]` to `- [x]` for each milestone this session met, with the human's confirmation if there is any doubt. This is the only place progress is written; everything else derives from it. Do not tick a milestone that is "mostly" met.
 
 ## 2. Update `next.md`
 
@@ -21,11 +21,11 @@ Do not paste a narrative of the session into `next.md`. That is what the changel
 
 ## 3. Write the changelog
 
-Session number = number of existing files in `changelogs/` + 1, zero-padded to three digits (if that number is already taken by a concurrent session, take the next). File: `changelogs/NNN-slug.md`, slug three to five words. Shape per `assets/templates/changelog.md`: frontmatter `date`, `session`, `progress` (the ticked count as of now, `"3/7"`), `tags`, `summary`; body `## What was done`, `## Decisions made` ("No significant decisions this session." when true; never omit the heading), `## What is pending`.
+Session number = number of existing files in `changelogs/` + 1, zero-padded to three digits (if that number is already taken by a concurrent session, take the next). File: `changelogs/NNN-slug.md`, slug three to five words. Shape per `assets/templates/changelog.md`: frontmatter `date`, `session`, `progress` (milestones met over the total as of now, `"3/7"`), `tags`, `summary`; body `## What was done`, `## Decisions made` ("No significant decisions this session." when true; never omit the heading), `## What is pending` (the plan's own work that did not land), `## New work identified, not implemented` (work the session discovered beyond its plan: each item with what it is, where it is filed, and a line on it; "None this session." when true).
 
 Size to substance: a quick fix is 30 to 80 lines; a feature session 80 to 150; a milestone or a hard debugging session up to 250. Never more; if the session produced more than that, the excess belongs in `decisions/` or `learnings/`, not in the changelog.
 
-State completeness honestly. When the project tracks coverage of a countable set (every endpoint, every module), derive "done" from the authoritative list cross-checked against the changelogs, never from a running summary that accumulates session over session.
+State completeness honestly. When the project tracks coverage of a countable set (every endpoint, every module), derive what is covered from the authoritative list cross-checked against the changelogs, never from a running summary that accumulates session over session.
 
 Continuation sessions on a completed project write their changelog as usual and say "continuation session on a completed project" in the summary.
 
@@ -36,6 +36,8 @@ This step is mandatory, not conditional. Every plan written during the session e
 - **Cursor** writes plan-mode plans to `~/.cursor/plans/*.plan.md`. Copy each plan from this session into `plans/NNN-slug.md`. Keep the body; add or normalize the frontmatter (`status`, `created`, `completed`).
 - **Other hosts** keep plans in their own location; copy from there the same way.
 - **No host plan mode:** the plan you wrote directly into `plans/` is already there; make sure its frontmatter is current.
+
+When the plan was presented with a page ([presenting-a-plan.md](presenting-a-plan.md)), the page already sits in `plans/` as `NNN-slug.html`; the copied plan takes the same number and slug so the two sit side by side.
 
 Then set every touched plan's `status:` to `in-progress`, `completed` (with `completed:` date), or `abandoned` (with one line on why, in the body). A session's plan is part of its record; a changelog that says "executed the plan" with no plan in `plans/` is a record that cannot be checked.
 
@@ -77,7 +79,7 @@ feat(billing-api-migration): move the invoice endpoints to v2
 
 Session 4. Invoice list, detail, and export now call v2 with the new
 pagination contract; tests cover the cursor edge cases. Records: changelog
-004, plan 003 completed, done-when 3 of 7.
+004, plan 003 completed, milestones 3 of 7 (43%).
 ```
 
 Three gates, from hard experience:
@@ -90,4 +92,13 @@ Delete any session-scoped scratch file you created (a progress tracker, a scratc
 
 ## 8. Close
 
-End with four lines: the commit hash; progress as ticked done-when items ("now 4 of 7, about 57%") with one sentence of calibration if needed; the clock (this sitting's minutes, the project's total from `clock`, and the hours you estimate are left); what the next session should do. Add any hand-off the human owes, with exact steps. Do not reorganize or polish project files during wrap-up; capture state, do not tidy it.
+The closing summary is what the human reads to decide what happens next, often between other sessions. In this order:
+
+1. **Completion first.** `Project completion: 57% (4 of 7 milestones), was 43%`, and which milestone moved it, or that none did and why. One sentence of calibration if the number flatters or undersells.
+2. **What changed, for whom.** For each person the work serves, what they meet now that they did not before, in their terms. A session nobody would notice says so.
+3. **What was verified, and how; what was not; what could break.** Name the check and what it printed, not "tests pass".
+4. **The record:** the commit hash, the changelog, the sitting's minutes and the project's total from `clock`, and the hours you estimate are left.
+5. **Next session, three options,** each opening with the completion it reaches, `A → 71% (+14%)`, then what it delivers and for whom; A recommended. Any hand-off the human owes, with exact steps.
+6. **New work identified, but not implemented.** Always present, last. For each piece of work the session discovered and did not do: what it is, in a line; where it is filed, as a clickable link (an issue URL) or a path to the file (a local issue, another project's inbox note); and a short summary of why it matters and to whom. Work found but not filed anywhere is filed before closing, the way this repository files work. "None this session." when true.
+
+Do not reorganize or polish project files during wrap-up; capture state, do not tidy it.

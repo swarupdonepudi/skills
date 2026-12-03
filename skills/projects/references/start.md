@@ -2,13 +2,13 @@
 
 A project is for work that will take more than one conversation. If the work fits in this session, do it; do not make a project for it.
 
-If the work never ends (a daily show, a weekly loop, a queue that always refills), it is a standing project: a duty kept true, with a cadence instead of a done-when list. Draft it the same way, with the duty in place of the goal, and create it with `new --standing <slug> --cadence ...`. See [standing.md](standing.md).
+If the work never ends (a daily show, a weekly loop, a queue that always refills), it is a standing project: a duty kept true, with a cadence instead of milestones. Draft it the same way, with the duty in place of the goal, and create it with `new --standing <slug> --cadence ...`. See [standing.md](standing.md).
 
 ## 1. Draft the brief from what you already know
 
-Do not interview the human field by field. You have the conversation and the codebase; draft the brief from them and ask only for what you cannot infer, usually one or two things: the name, and what done looks like. Then show the draft and ask for a yes.
+Do not interview the human field by field. You have the conversation and the codebase; draft the brief from them and ask only for what you cannot infer, usually one or two things: the name, and what the finished project looks like. Then show the draft and ask for a yes.
 
-The brief has: a one-or-two-sentence description; the goal; the definition of done as a short list of checkable statements (these become checkboxes, and the count of ticked boxes is the project's progress, so write them as things that are either done or not, three to nine of them); scope, in and out; the repositories touched, by workspace folder name (default: this one); constraints you already know; optionally an owner.
+The brief has: a one-or-two-sentence description; the goal; the milestones, a short list of checkable statements (these become checkboxes, and the share ticked is the project's completion, so write them as things that are either met or not, three to nine of them, each a change a named person would notice); scope, in and out; the repositories touched, by workspace folder name (default: this one); constraints you already know; optionally an owner.
 
 Present it as a compact block and end with a single question: "Shall I create this?" If they edit, update and ask again.
 
@@ -21,7 +21,7 @@ python3 <skill>/scripts/projects.py new \
   --name <slug> \
   --description "..." \
   --goal "..." \
-  --done "first checkable statement,second,third" \
+  --milestones "first checkable statement,second,third" \
   --scope "..." \
   --repos "repo-a,repo-b" \
   [--owner <name>]

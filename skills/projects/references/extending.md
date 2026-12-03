@@ -18,7 +18,7 @@ When several projects run at once and one learns something another needs, an `_i
 
 ## Quick notes for small work
 
-Some teams want a lighter record for one-or-two-session efforts than a project. The cleanest answer is not a second framework but a project with an empty `done-when` filled in at creation and a wrap-up that takes two minutes; the six-file model is already light. If you still want a tier, a single `notes.md` in a dated folder under `_projects/.quick/` is enough.
+Some teams want a lighter record for one-or-two-session efforts than a project. The cleanest answer is not a second framework but a project with its milestones filled in at creation and a wrap-up that takes two minutes; the six-file model is already light. If you still want a tier, a single `notes.md` in a dated folder under `_projects/.quick/` is enough.
 
 ## Proof and deferred verification
 

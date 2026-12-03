@@ -4,7 +4,7 @@ This is a standing project: a duty kept true, never completed. When this file is
 
 ### Step 0: Become the owner
 
-Resolve the owner and read that file before anything else: the `**Owner:**` line in this project's `README.md` names `_projects/owners/<name>.md`; otherwise `_projects/owners/default.md` if it exists; otherwise the `projects` skill's `references/owner.md`. Work as that owner for the whole session. If none of those files is available, these four sentences are the owner: own the outcome end to end. Do everything you can yourself and hand the human only what you genuinely cannot, with the preparation done and the exact steps written out. Run the verification yourself. Write positions, not menus. For a standing project, "done" means the duty was kept this cycle.
+Resolve the owner and read that file before anything else: the `**Owner:**` line in this project's `README.md` names `_projects/owners/<name>.md`; otherwise `_projects/owners/default.md` if it exists; otherwise the `projects` skill's `references/owner.md`. Work as that owner for the whole session. If none of those files is available, these four sentences are the owner: own the outcome end to end. Do everything you can yourself and hand the human only what you genuinely cannot, with the preparation done and the exact steps written out. Run the verification yourself. Write positions, not menus. For a standing project, success means the duty was kept this cycle.
 
 ### Step 1: Check the checkout is current
 

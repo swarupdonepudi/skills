@@ -5,9 +5,9 @@ A sub-project is a piece of a project that is large enough to be resumed on its 
 | The work | Use |
 |---|---|
 | fits in one session, or is a checklist item | a step in the parent's plan |
-| spans sessions on its own, has its own done-when, could run in parallel | a sub-project |
+| spans sessions on its own, has its own milestones, could run in parallel | a sub-project |
 
-Example: a parent "cloud-provider-expansion" adds ten providers. Each provider is a sub-project: independently executable, several sessions each, its own definition of done. Ten agents could work ten of them at once.
+Example: a parent "cloud-provider-expansion" adds ten providers. Each provider is a sub-project: independently executable, several sessions each, its own milestones. Ten agents could work ten of them at once.
 
 ## Creating one
 
@@ -15,7 +15,7 @@ The parent must exist and be active.
 
 ```bash
 python3 <skill>/scripts/projects.py new \
-  --name <slug> --description "..." --goal "..." [--done ...] [--owner <name>] \
+  --name <slug> --description "..." --goal "..." [--milestones ...] [--owner <name>] \
   --parent <parent-folder>
 ```
 
@@ -27,7 +27,7 @@ python3 <skill>/scripts/projects.py new \
 
 Draft the sub-project's brief the same way as any project (see [start.md](start.md)); it is narrower than the parent's, never a copy of it. The sub-project writes to its own `plans/`, `changelogs/`, `decisions/`, and `learnings/`; it reads the parent's knowledge but never writes into it.
 
-Add the sub-project as one item in the parent's `## Done when` ("- [ ] oracle-provider sub-project completed"). Ticking it when the sub-project completes is how a parent's progress rolls up from its children.
+Add the sub-project as one milestone in the parent's `## Milestones` ("- [ ] oracle-provider sub-project completed"). Ticking it when the sub-project completes is how a parent's completion rolls up from its children.
 
 ## Working one
 

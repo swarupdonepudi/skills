@@ -34,11 +34,21 @@ The Claude Code marketplace, per-agent targets, and manual installs are in the r
 Say these to your agent, one per sitting:
 
 - "Let's start a project to migrate the billing service to the new API." The agent drafts the brief, creates the folder, writes the first plan, and waits for approval.
-- "Wrap up." It ticks met done-when items, updates `next.md`, writes the session's changelog, adds the sitting's minutes to `clock.md`, and commits.
+- "Wrap up." It ticks met milestones, updates `next.md`, writes the session's changelog, adds the sitting's minutes to `clock.md`, and commits.
 - "Complete this project." The folder moves to `_projects/.completed/` and every reference is repaired.
-- "Set up a standing project for my daily show." Work that never ends gets `_projects/00000000.standing.<slug>/`, sorted above every dated project: a duty and a cadence instead of a done-when list, one unit folder per kept cycle, and a `list` line that says whether today's cycle is on time or overdue.
+- "Set up a standing project for my daily show." Work that never ends gets `_projects/00000000.standing.<slug>/`, sorted above every dated project: a duty and a cadence instead of milestones, one unit folder per kept cycle, and a `list` line that says whether today's cycle is on time or overdue.
 
 To resume, drag the project's `next.md` into a fresh conversation. The full walkthrough is in [Sixty seconds with `projects`](../../README.md#sixty-seconds-with-projects).
+
+## Upgrading from 1.x
+
+2.0.0 renames the brief's checklist from `## Done when` to `## Milestones`, and `new --done` to `new --milestones`; `list --json` reports `milestones_met` and `milestones_total`. The CLI reads only the new heading, so rename it once in every brief:
+
+```bash
+grep -rl --include=README.md '^## Done when' _projects | xargs perl -pi -e 's/^## Done when/## Milestones/'
+```
+
+Then run `projects.py refresh --all` so every `next.md` carries the new rules of engagement.
 
 ## Working on the skill
 

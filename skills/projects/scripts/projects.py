@@ -31,8 +31,8 @@ Design notes that matter when changing this file:
   Everything else in a project is the agent's and the human's. A folder
   without the marker blocks is not a project this skill manages; the CLI says
   so and stops rather than guess.
-* Progress is derived, never stored: the count of ticked boxes under
-  `## Done when` in the brief. `list` computes it; nothing writes it.
+* Progress is derived, never stored: the count of ticked milestones under
+  `## Milestones` in the brief. `list` computes it; nothing writes it.
 * Time is the second measure. `clock.md` is a ledger with one row per
   sitting (start, end, minutes, active minutes, the changelog it fed, a
   note). `clock start` writes nothing: it prints the start stamp and the
@@ -128,7 +128,7 @@ CADENCE_LINE = re.compile(r"^- \*\*Cadence:\*\*\s*(?P<cadence>[a-z-]+)", re.MULT
 CREATED_LINE = re.compile(r"^- \*\*Created:\*\*\s*(?P<date>\d{4}-\d{2}-\d{2})", re.MULTILINE)
 UNIT_DATE = re.compile(r"^(?P<date>\d{4}-\d{2}-\d{2})")
 
-# A done-when item: `- [ ] text` or `- [x] text` under `## Done when`.
+# A milestone: `- [ ] text` or `- [x] text` under `## Milestones`.
 CHECKBOX = re.compile(r"^- \[(?P<mark>[ xX])\] ", re.MULTILINE)
 
 MARKDOWN_LINK = re.compile(r"\]\((?P<target>[^)\s]+)\)")
@@ -484,11 +484,11 @@ class Project:
 
     @property
     def progress(self) -> Optional[Tuple[int, int]]:
-        """(ticked, total) done-when items. The brief is the only source. A
+        """(met, total) milestones. The brief is the only source. A
         standing project never completes, so it has no progress: None."""
         if self.is_standing:
             return None
-        return checkbox_count(read_text(self.readme) or "", "Done when")
+        return checkbox_count(read_text(self.readme) or "", "Milestones")
 
     @property
     def cadence(self) -> Optional[str]:
@@ -661,7 +661,7 @@ def cmd_new(args: argparse.Namespace) -> None:
     if not args.name:
         fail("give --name <slug> for a project, or --standing <slug> for a standing project")
     if not args.goal:
-        fail("--goal is required: what done looks like at the highest level")
+        fail("--goal is required: the outcome the project exists for, at the highest level")
     if args.cadence or args.duty or args.loop or args.setup:
         fail("--cadence, --duty, --loop and --setup belong to a standing project; use --standing <slug>")
     if not SLUG.match(args.name):
@@ -716,7 +716,7 @@ def cmd_new(args: argparse.Namespace) -> None:
         identity_lines=identity_lines,
         date=today(),
         goal=args.goal.strip(),
-        done=bullets((args.done or "").split(","), "- [ ] Define with the human before approving the first plan.", prefix="- [ ] "),
+        milestones=bullets((args.milestones or "").split(","), "- [ ] Define with the human before approving the first plan.", prefix="- [ ] "),
         scope=args.scope.strip() if args.scope else "- Define with the human before approving the first plan.",
         repositories=repositories,
     ), encoding="utf-8")
@@ -734,7 +734,7 @@ def cmd_new(args: argparse.Namespace) -> None:
     ), encoding="utf-8")
 
     (project_path / "plans" / "001-initial-plan.md").write_text(render(
-        "plan.md", date=today(), number="001", title="Initial plan", objective=args.goal.strip(),
+        "plan.md", date=today(), number="001", title="Initial plan", objective=args.goal.strip(), slug=args.name,
     ), encoding="utf-8")
     project.clock_file.write_text(render("clock.md", slug=args.name), encoding="utf-8")
 
@@ -779,8 +779,8 @@ def _new_standing(workspace: Workspace, args: argparse.Namespace) -> None:
         fail("--duty is required for a standing project: the condition kept true, in one or two sentences")
     if args.parent:
         fail("a standing project cannot be a sub-project; its own sub-projects name it with --parent <slug>")
-    if args.done or args.goal:
-        fail("a standing project has no goal or done-when list: it never completes. State the condition kept true with --duty, and one-time work with --setup")
+    if args.milestones or args.goal:
+        fail("a standing project has no goal or milestones: it never completes. State the condition kept true with --duty, and one-time work with --setup")
     if args.owner and not SLUG.match(args.owner):
         fail(f"--owner must be kebab-case: got '{args.owner}'")
     existing = workspace.find(STANDING_PREFIX + slug)
@@ -827,7 +827,7 @@ def _new_standing(workspace: Workspace, args: argparse.Namespace) -> None:
     ), encoding="utf-8")
 
     (project_path / "plans" / "001-initial-plan.md").write_text(render(
-        "plan.md", date=today(), number="001", title="Initial plan",
+        "plan.md", date=today(), number="001", title="Initial plan", slug=slug,
         objective=f"Set up the duty and keep its first cycle. The duty: {args.duty.strip()}",
     ), encoding="utf-8")
     project.clock_file.write_text(render("clock.md", slug=slug), encoding="utf-8")
@@ -974,7 +974,7 @@ def cmd_move(args: argparse.Namespace) -> None:
     if args.to == "completed" and project.progress:
         ticked, total = project.progress
         if total and ticked < total:
-            print(f"note: {total - ticked} of {total} done-when items are still unticked in README.md")
+            print(f"note: {total - ticked} of {total} milestones are still unticked in README.md")
 
     verb = "would move" if args.dry_run else "moving"
     print(f"{verb} {posix(old_abs.relative_to(workspace.repo_root))} -> {posix(new_abs.relative_to(workspace.repo_root))}")
@@ -1218,16 +1218,16 @@ def cmd_list(args: argparse.Namespace) -> None:
                 "overdue_days": overdue_days(cadence, last, on) if last else None,
                 "setup_ticked": setup[0] if setup else None,
                 "setup_total": setup[1] if setup else None,
-                "done_ticked": None,
-                "done_total": None,
+                "milestones_met": None,
+                "milestones_total": None,
                 "progress_percent": None,
             })
         else:
             last = project.last_activity
             ticked, total = project.progress or (0, 0)
             row.update({
-                "done_ticked": ticked,
-                "done_total": total,
+                "milestones_met": ticked,
+                "milestones_total": total,
                 "progress_percent": round(100 * ticked / total) if total else None,
             })
         idle = (on - last).days if last else None
@@ -1314,7 +1314,7 @@ def _print_row(row: dict, indent: str) -> None:
         print(f"{name:<52} {row['state']:<10} {row['owner'] or '-':<12} {_standing_summary(row)}")
         return
     idle = f"{row['idle_days']}d" if row["idle_days"] is not None else "-"
-    progress = f"{row['done_ticked']}/{row['done_total']} {row['progress_percent']}%" if row["done_total"] else "-"
+    progress = f"{row['milestones_met']}/{row['milestones_total']} {row['progress_percent']}%" if row["milestones_total"] else "-"
     print(f"{name:<52} {row['state']:<10} {row['owner'] or '-':<12} {progress:<12} {_clock_hours(row):<8} {row['last_activity'] or '-':<14} {idle}")
 
 
@@ -1619,10 +1619,10 @@ def cmd_selftest(_args: argparse.Namespace) -> None:
         run("refresh", "--all")
         check("### Step 5: Wait" in (read_text(resume) or ""), "refresh restores the rules of engagement")
 
-        # Progress is the count of ticked done-when boxes in the brief, nothing else.
-        run("new", "--name", "tracked", "--description", "Has a done-when list.", "--goal", "Prove progress.", "--done", "a,b,c,d,e")
+        # Progress is the count of ticked milestones in the brief, nothing else.
+        run("new", "--name", "tracked", "--description", "Has milestones.", "--goal", "Prove progress.", "--milestones", "a,b,c,d,e")
         tracked = only("tracked")
-        check(tracked.progress == (0, 5), "--done writes five unticked boxes")
+        check(tracked.progress == (0, 5), "--milestones writes five unticked boxes")
         brief = read_text(tracked.readme) or ""
         tracked.readme.write_text(brief.replace("- [ ] a", "- [x] a").replace("- [ ] b", "- [X] b"), encoding="utf-8")
         check(tracked.progress == (2, 5), "two ticked boxes count as 2 of 5")
@@ -1635,7 +1635,7 @@ def cmd_selftest(_args: argparse.Namespace) -> None:
         finally:
             sys.stdout = stdout
         row = next(r for r in listing["projects"] if r["folder"] == tracked.folder)
-        check(row["done_ticked"] == 2 and row["done_total"] == 5 and row["progress_percent"] == 40, "list reports 2/5 as 40%")
+        check(row["milestones_met"] == 2 and row["milestones_total"] == 5 and row["progress_percent"] == 40, "list reports 2/5 as 40%")
         run("list", "--stale", "0")
 
         # Standing projects: a duty kept true, never completed.
@@ -1677,7 +1677,7 @@ def cmd_selftest(_args: argparse.Namespace) -> None:
         check(ws.find("show") is not None and ws.find("show").path == show.path, "a standing project is found by its bare slug too")
         check((show.path / "units").is_dir() and (show.path / "playbooks").is_dir(), "units/ and playbooks/ created")
         brief = read_text(show.readme) or ""
-        check("- **Kind:** standing" in brief and "## Duty" in brief and "## Done when" not in brief, "standing brief: kind and duty, no done-when")
+        check("- **Kind:** standing" in brief and "## Duty" in brief and "## Milestones" not in brief, "standing brief: kind and duty, no milestones")
         check(show.cadence == "daily" and show.progress is None and show.setup == (0, 3), "cadence read, progress None, setup 0/3")
         check(show.created == date.today(), "created read from the brief's Created line")
         check("### Step 3: Present the duty as the owner" in (read_text(show.resume_file) or ""), "standing next.md carries the standing rules")
@@ -1852,8 +1852,8 @@ def build_parser() -> argparse.ArgumentParser:
     new.add_argument("--name", help="kebab-case slug; the date and sequence prefix are added")
     new.add_argument("--standing", metavar="SLUG", help="create a standing project at 00000000.standing.<slug>/: a duty that never completes")
     new.add_argument("--description", required=True, help="one or two sentences")
-    new.add_argument("--goal", help="what done looks like at the highest level (required for a project)")
-    new.add_argument("--done", help="comma-separated definition-of-done items")
+    new.add_argument("--goal", help="the outcome the project exists for, at the highest level (required for a project)")
+    new.add_argument("--milestones", help="comma-separated milestones: checkable statements whose ticked count is the project's completion")
     new.add_argument("--cadence", choices=list(CADENCES), help="standing only: how often a cycle is due")
     new.add_argument("--duty", help="standing only: the condition kept true, in one or two sentences")
     new.add_argument("--loop", help="standing only: what one cycle is")

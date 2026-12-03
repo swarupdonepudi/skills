@@ -20,3 +20,7 @@ No significant decisions this session.
 ## What is pending
 
 - 
+
+## New work identified, not implemented
+
+None this session.

@@ -11,11 +11,11 @@ $identity_lines- **Created:** $date
 
 $goal
 
-## Done when
+## Milestones
 
-Tick each item as it is met. Progress is the count of ticked items; nothing else.
+Checkable statements; tick each as it is met. The project's completion is the share of ticked milestones; nothing else.
 
-$done
+$milestones
 
 ## Scope
 

@@ -43,14 +43,14 @@ YYYYMMDD.NN.slug/
 
 ### `README.md`, the brief
 
-Written by `new` and sharpened by the agent as the project is understood. Sections, in order: a status marker block (empty while active), the description, an identity list (`- **Owner:**`, `- **Parent:**` for sub-projects, `- **Created:**`), `## Goal`, `## Done when`, `## Scope`, `## Repositories`, `## Constraints`, `## Sub-projects` (added when the first sub-project is created), `## Resume`.
+Written by `new` and sharpened by the agent as the project is understood. Sections, in order: a status marker block (empty while active), the description, an identity list (`- **Owner:**`, `- **Parent:**` for sub-projects, `- **Created:**`), `## Goal`, `## Milestones`, `## Scope`, `## Repositories`, `## Constraints`, `## Sub-projects` (added when the first sub-project is created), `## Resume`.
 
 Two lines are read by the CLI and must keep their form:
 
 - `- **Owner:** <name>` names `_projects/owners/<name>.md`.
 - `- **Parent:** [<folder>](../<folder>/)` links a sub-project to its parent.
 
-`## Done when` is a checkbox list (`- [ ] item`, ticked to `- [x]` as items are met). Progress is the count of ticked items over the total, derived by `list` and stated by the agent at both ends of a session; it is written nowhere else. Three to nine items, each either done or not.
+`## Milestones` is a checkbox list (`- [ ] milestone`, ticked to `- [x]` as each is met). The project's completion is the share of ticked milestones, derived by `list` and stated by the agent at both ends of a session and beside every option; it is stored nowhere else. Three to nine milestones, each either met or not. A brief may label them (M1, M2, ...); labels stay fixed when milestones are added or dropped.
 
 `## Repositories` lists the repositories the project touches by their workspace folder name, one per line, or `- this repository`. The rules of engagement check each one at resume.
 
@@ -70,11 +70,11 @@ Keep `next.md` short. If it passes about 150 lines, something in it belongs in a
 
 ### `plans/`
 
-`NNN-slug.md` with frontmatter `status: pending | in-progress | completed | abandoned`, `created`, `completed`. `plans/001-initial-plan.md` is created by `new` and approved before work begins. There is no registry file; the frontmatter is the registry.
+`NNN-slug.md` with frontmatter `status: pending | in-progress | completed | abandoned`, `created`, `completed`. `plans/001-initial-plan.md` is created by `new` and approved before work begins. A plan presented with a page has it beside it as `NNN-slug.html` ([presenting-a-plan.md](presenting-a-plan.md)). There is no registry file; the frontmatter is the registry.
 
 ### `changelogs/`
 
-`NNN-slug.md`, numbered by session, frontmatter `date`, `session`, `progress` (ticked done-when items at that moment, `"3/7"`), `tags`, `summary`; body `## What was done`, `## Decisions made`, `## What is pending`. See [wrap-up.md](wrap-up.md) for sizing.
+`NNN-slug.md`, numbered by session, frontmatter `date`, `session`, `progress` (milestones met over the total at that moment, `"3/7"`), `tags`, `summary`; body `## What was done`, `## Decisions made`, `## What is pending`, `## New work identified, not implemented` (each item with where it is filed). See [wrap-up.md](wrap-up.md) for sizing.
 
 ### `clock.md`, the time
 

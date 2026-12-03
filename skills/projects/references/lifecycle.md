@@ -22,9 +22,9 @@ Add `--dry-run` to see every change first. `move` does the whole job: relocates 
 
 ## Completing
 
-Before moving, walk the brief's `## Done when` with the human: every item ticked, or an honest note in the final changelog about what was not. `move --to completed` prints a reminder when boxes are still unticked; it does not refuse, because closing with known gaps is sometimes the right call, but it is the human's call. Add a final changelog if this session did work. Then `move --to completed`. If the project has active sub-projects, `move` refuses: complete or park them first, or pass `--force` when the human wants the parent closed regardless.
+Before moving, walk the brief's `## Milestones` with the human: every milestone ticked, or an honest note in the final changelog about what was not. `move --to completed` prints a reminder when boxes are still unticked; it does not refuse, because closing with known gaps is sometimes the right call, but it is the human's call. Add a final changelog if this session did work. Then `move --to completed`. If the project has active sub-projects, `move` refuses: complete or park them first, or pass `--force` when the human wants the parent closed regardless.
 
-Completion is a human decision. Recommend it when the brief's done-when is met; never close a project to make the list shorter.
+Completion is a human decision. Recommend it when every milestone in the brief is met; never close a project to make the list shorter.
 
 ## Putting on hold
 
@@ -54,7 +54,7 @@ python3 <skill>/scripts/projects.py list --stale 7  # idle a week or more
 python3 <skill>/scripts/projects.py list --all      # every state
 ```
 
-The table shows each project's owner, progress (ticked done-when items over total, as a percentage), last activity, and days idle. Standing projects come first, each with its cadence, last unit, and whether it is on time or overdue by how many cycle days, plus setup x/y when it has a setup list. Sub-projects nest under their parent, at any depth. Lead with an overdue standing project, then the stalest active project and what stands between it and done. An owner treats a project idle for a week, or a duty that missed a cycle, as the most important thing in the list.
+The table shows each project's owner, completion (ticked milestones over total, as a percentage), last activity, and days idle. Standing projects come first, each with its cadence, last unit, and whether it is on time or overdue by how many cycle days, plus setup x/y when it has a setup list. Sub-projects nest under their parent, at any depth. Lead with an overdue standing project, then the stalest active project and what stands between it and completion. An owner treats a project idle for a week, or a duty that missed a cycle, as the most important thing in the list.
 
 ## Moving between archived states
 
