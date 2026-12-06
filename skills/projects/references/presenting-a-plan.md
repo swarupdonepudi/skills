@@ -38,6 +38,10 @@ Everything the plan holds is in the conversation (or the host's plan view), read
 
 After the plan's last review pass, write the same plan as one HTML page and open it in the human's browser (`open <file>` on macOS, `xdg-open <file>` on Linux, `start <file>` on Windows). Writing it is part of presenting the plan, not executing it: it is the one file besides the plan itself that may be written while planning.
 
+- **Before the approval prompt, every time.** The page is open before the plan asks for a yes, in every kind of session, whether or not a project is involved. It is never deferred to execution: a page that appears after approval did not help the human decide.
+- **Inside a host's plan mode too.** A plan mode that allows writing only its plan file (Claude Code's says so, and says it supersedes other instructions) still allows this page: the human has made it part of the plan. Write it and open it, then exit plan mode.
+- **A local file, never a hosted page.** Not a Claude artifact, a gist, a shared doc or any other published page, even where the host or a memory prefers publishing finished work: publishing is an outward action plan mode forbids, and the page is a view for this human, not a deliverable.
+
 - **Where:** inside a project, beside the plan as `plans/NNN-<slug>.html`, with the number and slug the plan copy will take at wrap-up, so the two land side by side in one commit. Outside a project, a git-ignored scratch path, never a tracked file.
 - **Top band, fixed order:** the project slug, the session number, a completion bar marking both now and after, and the problem in one sentence. Then whether anything needs the human.
 - **Then:** the people the work serves, each with their before and after; the shape of the solution, drawn where a drawing helps (inline SVG); the decisions; the steps, each with how it is checked; what could break; what the review passes found, in short.
